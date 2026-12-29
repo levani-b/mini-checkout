@@ -1,9 +1,20 @@
+export type ProductCategory =
+  | "snowboards"
+  | "bindings"
+  | "boots"
+  | "helmets"
+  | "goggles"
+  | "gloves";
+
 export type Product = {
   id: number;
   name: string;
   description: string;
   priceCents: number;
   stock: number;
+  category: ProductCategory;
+  imageFront: string;
+  imageBack: string;
 };
 
 export type CartItem = {

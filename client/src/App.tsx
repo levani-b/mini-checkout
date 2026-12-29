@@ -1,11 +1,25 @@
-import { Link, Route, Routes } from "react-router";
+import {
+  Link,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from "react-router";
 import { useCart } from "./CartContext";
+import { HeartIcon } from "./components/icons";
+import { useFavorites } from "./FavoritesContext";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { OrderPage } from "./pages/OrderPage";
 
 export function App() {
   const { totalUnits } = useCart();
+  const { favoriteIds } = useFavorites();
+  const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const showsFavorites =
+    pathname === "/" && searchParams.get("favorites") === "1";
 
   return (
     <>
@@ -13,9 +27,23 @@ export function App() {
         <Link to="/" className="brand">
           Mini Checkout
         </Link>
-        <Link to="/cart" className="cart-link">
-          Cart ({totalUnits})
-        </Link>
+        <nav className="header-links">
+          <Link
+            to={showsFavorites ? "/" : "/?favorites=1"}
+            className={showsFavorites ? "favorites-link active" : "favorites-link"}
+            aria-label={
+              showsFavorites
+                ? `Show all products, favorites: ${favoriteIds.length}`
+                : `Show favorites, ${favoriteIds.length}`
+            }
+          >
+            <HeartIcon />
+            {favoriteIds.length}
+          </Link>
+          <Link to="/cart" className="cart-link">
+            Cart ({totalUnits})
+          </Link>
+        </nav>
       </header>
 
       <main className="page">

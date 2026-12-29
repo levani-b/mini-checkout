@@ -8,9 +8,36 @@ describe("GET /api/products", () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual([
-      { id: 1, name: "Test Snowboard", description: "Normal stock", priceCents: 30000, stock: 10 },
-      { id: 2, name: "Test Helmet", description: "Last one", priceCents: 8000, stock: 1 },
-      { id: 3, name: "Test Gloves", description: "Sold out", priceCents: 4000, stock: 0 },
+      {
+        id: 1,
+        name: "Test Snowboard",
+        description: "Normal stock",
+        priceCents: 30000,
+        stock: 10,
+        category: "snowboards",
+        imageFront: "/board-front.svg",
+        imageBack: "/board-back.svg",
+      },
+      {
+        id: 2,
+        name: "Test Helmet",
+        description: "Last one",
+        priceCents: 8000,
+        stock: 1,
+        category: "helmets",
+        imageFront: "/helmet-front.svg",
+        imageBack: "/helmet-back.svg",
+      },
+      {
+        id: 3,
+        name: "Test Gloves",
+        description: "Sold out",
+        priceCents: 4000,
+        stock: 0,
+        category: "gloves",
+        imageFront: "/gloves-front.svg",
+        imageBack: "/gloves-back.svg",
+      },
     ]);
   });
 });
@@ -26,6 +53,9 @@ describe("GET /api/products/:id", () => {
       description: "Last one",
       priceCents: 8000,
       stock: 1,
+      category: "helmets",
+      imageFront: "/helmet-front.svg",
+      imageBack: "/helmet-back.svg",
     });
   });
 

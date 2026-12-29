@@ -1,9 +1,27 @@
-INSERT INTO products (name, description, price_cents, stock) VALUES
-  ('All-Mountain Snowboard 155', 'Medium-flex board that works on any slope.', 42999, 10),
-  ('Freestyle Snowboard 150', 'Soft, playful board for parks and tricks.', 37999, 8),
-  ('Snowboard Bindings', 'Adjustable bindings with quick-release straps.', 19999, 15),
-  ('Snowboard Boots', 'Warm boots with a fast lacing system.', 24999, 12),
-  ('Snowboard Helmet', 'Light helmet with adjustable vents.', 8999, 20),
-  ('Snow Goggles', 'Anti-fog goggles with UV protection.', 7499, 25),
-  ('Limited Edition Powder Board 160', 'Wide board made for deep snow.', 59999, 1),
-  ('Waterproof Snow Gloves', 'Insulated gloves with a touchscreen fingertip.', 4499, 0);
+INSERT INTO products
+  (name, description, price_cents, stock, category, image_front, image_back)
+VALUES
+  ('All-Mountain Snowboard 155', 'Medium-flex board that works on any slope.', 42999, 10, 'snowboards',
+   '/products/all-mountain-snowboard-155-front.svg', '/products/all-mountain-snowboard-155-back.svg'),
+  ('Freestyle Snowboard 150', 'Soft, playful board for parks and tricks.', 37999, 8, 'snowboards',
+   '/products/freestyle-snowboard-150-front.svg', '/products/freestyle-snowboard-150-back.svg'),
+  ('Snowboard Bindings', 'Adjustable bindings with quick-release straps.', 19999, 15, 'bindings',
+   '/products/snowboard-bindings-front.svg', '/products/snowboard-bindings-back.svg'),
+  ('Snowboard Boots', 'Warm boots with a fast lacing system.', 24999, 12, 'boots',
+   '/products/snowboard-boots-front.svg', '/products/snowboard-boots-back.svg'),
+  ('Snowboard Helmet', 'Light helmet with adjustable vents.', 8999, 20, 'helmets',
+   '/products/snowboard-helmet-front.svg', '/products/snowboard-helmet-back.svg'),
+  ('Snow Goggles', 'Anti-fog goggles with UV protection.', 7499, 25, 'goggles',
+   '/products/snow-goggles-front.svg', '/products/snow-goggles-back.svg'),
+  ('Limited Edition Powder Board 160', 'Wide board made for deep snow.', 59999, 1, 'snowboards',
+   '/products/powder-board-160-front.svg', '/products/powder-board-160-back.svg'),
+  ('Waterproof Snow Gloves', 'Insulated gloves with a touchscreen fingertip.', 4499, 0, 'gloves',
+   '/products/waterproof-snow-gloves-front.svg', '/products/waterproof-snow-gloves-back.svg'),
+  ('Step-In Bindings', 'Strapless bindings that lock with a single step.', 27999, 6, 'bindings',
+   '/products/step-in-bindings-front.svg', '/products/step-in-bindings-back.svg'),
+  ('Freeride Boots', 'Stiff boots with two dials for a precise fit.', 31999, 3, 'boots',
+   '/products/freeride-boots-front.svg', '/products/freeride-boots-back.svg'),
+  ('Kids Helmet', 'Colorful helmet with soft padding for young riders.', 5999, 14, 'helmets',
+   '/products/kids-helmet-front.svg', '/products/kids-helmet-back.svg'),
+  ('Low-Light Goggles', 'Bright lens for cloudy days and night riding.', 9499, 18, 'goggles',
+   '/products/low-light-goggles-front.svg', '/products/low-light-goggles-back.svg');

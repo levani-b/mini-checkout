@@ -31,13 +31,15 @@ type OrderRow = {
 
 export type Order = OrderRow & { items: OrderItem[] };
 
+type LockedProduct = Pick<Product, "id" | "name" | "priceCents" | "stock">;
+
 async function lockProducts(
   client: PoolClient,
   productIds: number[],
-): Promise<Product[]> {
+): Promise<LockedProduct[]> {
   // ORDER BY id makes every order lock rows in the same sequence, which avoids deadlocks.
-  const result = await client.query<Product>(
-    `SELECT id, name, description, price_cents AS "priceCents", stock
+  const result = await client.query<LockedProduct>(
+    `SELECT id, name, price_cents AS "priceCents", stock
      FROM products
      WHERE id = ANY($1)
      ORDER BY id

@@ -5,7 +5,12 @@ CREATE TABLE products (
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
-  stock INTEGER NOT NULL CHECK (stock >= 0)
+  stock INTEGER NOT NULL CHECK (stock >= 0),
+  category TEXT NOT NULL CHECK (
+    category IN ('snowboards', 'bindings', 'boots', 'helmets', 'goggles', 'gloves')
+  ),
+  image_front TEXT NOT NULL,
+  image_back TEXT NOT NULL
 );
 
 CREATE TABLE orders (
