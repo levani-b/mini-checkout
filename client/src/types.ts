@@ -5,3 +5,8 @@ export type Product = {
   priceCents: number;
   stock: number;
 };
+
+export type CartItem = {
+  productId: number;
+  quantity: number;
+};
