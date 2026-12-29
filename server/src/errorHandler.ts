@@ -12,6 +12,11 @@ export function errorHandler(
     return;
   }
 
+  if (error instanceof URIError) {
+    res.status(400).json({ error: "Invalid URL" });
+    return;
+  }
+
   console.error(error);
   res.status(500).json({ error: "Internal server error" });
 }
