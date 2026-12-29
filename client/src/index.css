@@ -16,11 +16,21 @@
   margin: 0;
 }
 
+html {
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: var(--background);
   color: var(--text);
   font-family: Barlow, system-ui, sans-serif;
   line-height: 1.5;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 a {
@@ -76,34 +86,46 @@ h2 {
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  box-shadow: 0 0.125rem 0.75rem rgb(11 31 58 / 0.12);
   padding: 0.75rem max(1rem, calc((100% - 78rem) / 2));
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--heading-font);
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-  text-transform: uppercase;
-  white-space: nowrap;
+@media (max-width: 40rem), (max-height: 30rem) {
+  .header {
+    padding-block: 0.25rem;
+  }
 }
 
-.brand::before {
-  content: "";
-  width: 1.375rem;
-  height: 1.125rem;
-  background: var(--accent);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+.brand {
+  text-decoration: none;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-family: var(--heading-font);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.logo-symbol {
+  width: 2.25rem;
+}
+
+.logo-accent {
+  fill: var(--accent);
 }
 
 .header-links {
@@ -147,9 +169,29 @@ h2 {
 }
 
 .page {
+  flex: 1;
+  width: 100%;
   max-width: 80rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 0.25rem max(1rem, calc((100% - 78rem) / 2));
+}
+
+.footer-button {
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
 }
 
 .message {
@@ -983,8 +1025,12 @@ body:has(.cart-drawer[open]) {
     gap: 0.25rem;
   }
 
-  .brand {
-    font-size: 1.375rem;
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .logo-symbol {
+    width: 1.75rem;
   }
 
   .header-links {

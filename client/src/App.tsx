@@ -5,11 +5,14 @@ import {
   Routes,
   useLocation,
   useMatch,
+  useNavigationType,
   useSearchParams,
 } from "react-router";
 import { useCart } from "./CartContext";
 import { CartDrawer } from "./components/CartDrawer";
+import { Footer } from "./components/Footer";
 import { HeartIcon } from "./components/icons";
+import { Logo } from "./components/Logo";
 import { useFavorites } from "./FavoritesContext";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
@@ -20,6 +23,7 @@ export function App() {
   const { totalUnits } = useCart();
   const { favoriteIds } = useFavorites();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const isCartPage = useMatch("/cart") !== null;
   const [searchParams] = useSearchParams();
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -30,6 +34,10 @@ export function App() {
 
   useLayoutEffect(() => {
     setIsCartOpen(false);
+
+    if (navigationType !== "POP") {
+      window.scrollTo(0, 0);
+    }
 
     if (location.pathname === `/orders/${placedOrder?.id}`) {
       setPlacedOrder(null);
@@ -53,7 +61,7 @@ export function App() {
     <>
       <header className="header">
         <Link to="/" className="brand">
-          Mini Checkout
+          <Logo />
         </Link>
         <nav className="header-links">
           <Link
@@ -88,6 +96,8 @@ export function App() {
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
+
+      <Footer />
 
       {isCartOpen && (
         <CartDrawer
