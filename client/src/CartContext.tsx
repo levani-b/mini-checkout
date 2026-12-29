@@ -16,6 +16,8 @@ type CartContextValue = {
   removeItem: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
+  isPlacingOrder: boolean;
+  setIsPlacingOrder: (isPlacingOrder: boolean) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -40,6 +42,7 @@ function loadCart(): CartItem[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState(loadCart);
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -88,6 +91,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeItem,
         updateQuantity,
         clearCart,
+        isPlacingOrder,
+        setIsPlacingOrder,
       }}
     >
       {children}

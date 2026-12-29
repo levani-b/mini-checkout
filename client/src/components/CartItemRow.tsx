@@ -12,6 +12,8 @@ export function CartItemRow({ product, quantity }: CartItemRowProps) {
 
   return (
     <li className="cart-item">
+      <img src={product.imageFront} alt="" className="item-picture" />
+
       <div className="item-info">
         <h2>{product.name}</h2>
         <p className="unit-price">{formatPrice(product.priceCents)} each</p>

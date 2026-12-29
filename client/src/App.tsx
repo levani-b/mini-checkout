@@ -1,25 +1,53 @@
+import { useLayoutEffect, useState } from "react";
 import {
   Link,
   Route,
   Routes,
   useLocation,
+  useMatch,
   useSearchParams,
 } from "react-router";
 import { useCart } from "./CartContext";
+import { CartDrawer } from "./components/CartDrawer";
 import { HeartIcon } from "./components/icons";
 import { useFavorites } from "./FavoritesContext";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { OrderPage } from "./pages/OrderPage";
+import type { Order } from "./types";
 
 export function App() {
   const { totalUnits } = useCart();
   const { favoriteIds } = useFavorites();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const isCartPage = useMatch("/cart") !== null;
   const [searchParams] = useSearchParams();
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
 
   const showsFavorites =
-    pathname === "/" && searchParams.get("favorites") === "1";
+    location.pathname === "/" && searchParams.get("favorites") === "1";
+
+  useLayoutEffect(() => {
+    setIsCartOpen(false);
+
+    if (location.pathname === `/orders/${placedOrder?.id}`) {
+      setPlacedOrder(null);
+    }
+  }, [location]);
+
+  function openCart() {
+    if (placedOrder?.status !== "pending") {
+      setPlacedOrder(null);
+    }
+
+    setIsCartOpen(true);
+  }
+
+  function showPlacedOrder(order: Order) {
+    setPlacedOrder(order);
+    setIsCartOpen(true);
+  }
 
   return (
     <>
@@ -40,20 +68,35 @@ export function App() {
             <HeartIcon />
             {favoriteIds.length}
           </Link>
-          <Link to="/cart" className="cart-link">
+          <button
+            type="button"
+            className="cart-button"
+            aria-haspopup="dialog"
+            disabled={isCartPage}
+            onClick={openCart}
+          >
             Cart ({totalUnits})
-          </Link>
+          </button>
         </nav>
       </header>
 
       <main className="page">
         <Routes>
-          <Route path="/" element={<CatalogPage />} />
+          <Route path="/" element={<CatalogPage placedOrder={placedOrder} />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/orders/:id" element={<OrderPage />} />
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
+
+      {isCartOpen && (
+        <CartDrawer
+          placedOrder={placedOrder}
+          onOrderChange={setPlacedOrder}
+          onOrderPlaced={showPlacedOrder}
+          onClose={() => setIsCartOpen(false)}
+        />
+      )}
     </>
   );
 }

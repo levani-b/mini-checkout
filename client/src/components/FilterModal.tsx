@@ -110,7 +110,7 @@ export function FilterModal({ filters, onApply, onClose }: FilterModalProps) {
           </p>
         )}
 
-        <div className="filter-modal-actions">
+        <div className="modal-actions">
           <button
             type="button"
             className="button button-secondary"

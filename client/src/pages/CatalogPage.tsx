@@ -21,7 +21,7 @@ import {
   NO_FILTERS,
   type CategoryChoice,
 } from "../filterProducts";
-import type { Product } from "../types";
+import type { Order, Product } from "../types";
 
 const CATEGORIES = [
   { value: "all", label: "All items", Icon: AllItemsIcon },
@@ -33,7 +33,7 @@ const CATEGORIES = [
   { value: "gloves", label: "Gloves", Icon: GlovesIcon },
 ] as const;
 
-export function CatalogPage() {
+export function CatalogPage({ placedOrder }: { placedOrder: Order | null }) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -50,7 +50,7 @@ export function CatalogPage() {
     getProducts()
       .then(setProducts)
       .catch((error: Error) => setError(error.message));
-  }, []);
+  }, [placedOrder]);
 
   function clearSearch() {
     setSearch("");
