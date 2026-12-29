@@ -26,6 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
   const isFavorite = favoriteIds.includes(product.id);
   const isOutOfStock = product.stock === 0;
   const isLowStock = product.stock > 0 && product.stock <= 3;
+  const hasBackPicture = product.imageFront !== product.imageBack;
 
   function flipWithMouse(event: PointerEvent, flipped: boolean) {
     if (event.pointerType === "mouse") {
@@ -40,17 +41,32 @@ export function ProductCard({ product }: { product: Product }) {
         onPointerEnter={(event) => flipWithMouse(event, true)}
         onPointerLeave={(event) => flipWithMouse(event, false)}
       >
-        <button
-          type="button"
-          className={isFlipped ? "product-picture flipped" : "product-picture"}
-          aria-label={`Flip the picture of ${product.name}`}
-          onClick={() => setIsFlipped(!isFlipped)}
-        >
-          <span className="picture-sides">
-            <img src={product.imageFront} alt="" />
-            <img src={product.imageBack} alt="" className="picture-back" />
-          </span>
-        </button>
+        {hasBackPicture ? (
+          <button
+            type="button"
+            className={
+              isFlipped ? "product-picture flipped" : "product-picture"
+            }
+            aria-label={`Flip the picture of ${product.name}`}
+            onClick={() => setIsFlipped(!isFlipped)}
+          >
+            <span className="picture-sides">
+              <img loading="lazy" src={product.imageFront} alt="" />
+              <img
+                loading="lazy"
+                src={product.imageBack}
+                alt=""
+                className="picture-back"
+              />
+            </span>
+          </button>
+        ) : (
+          <div className="product-picture">
+            <span className="picture-sides">
+              <img loading="lazy" src={product.imageFront} alt="" />
+            </span>
+          </div>
+        )}
         <button
           type="button"
           className={isFavorite ? "favorite-button active" : "favorite-button"}
