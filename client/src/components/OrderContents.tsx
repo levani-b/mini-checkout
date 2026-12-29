@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { getOrder, updateOrderStatus } from "../api";
 import { formatPrice } from "../formatPrice";
+import { openDialog } from "../openDialog";
 import type { Order, OrderStatus } from "../types";
 import { CancelOrderModal } from "./CancelOrderModal";
 
@@ -67,7 +68,7 @@ export function OrderContents({ order, onChange }: OrderContentsProps) {
                 type="button"
                 className="button button-secondary"
                 disabled={isUpdating}
-                onClick={() => cancelModalRef.current?.showModal()}
+                onClick={() => openDialog(cancelModalRef.current)}
               >
                 Cancel order
               </button>

@@ -4,25 +4,14 @@ import { useFavorites } from "../FavoritesContext";
 import { formatPrice } from "../formatPrice";
 import type { Product } from "../types";
 import { HeartIcon } from "./icons";
-
-function getStockText(stock: number) {
-  if (stock === 0) {
-    return "Out of stock";
-  }
-
-  if (stock <= 3) {
-    return `Only ${stock} left`;
-  }
-
-  return "In stock";
-}
+import { QuantityControl } from "./QuantityControl";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { items, addItem } = useCart();
+  const { items } = useCart();
   const { favoriteIds, toggleFavorite } = useFavorites();
   const [isFlipped, setIsFlipped] = useState(false);
   const cartItem = items.find((item) => item.productId === product.id);
-  const inCart = cartItem?.quantity ?? 0;
+  const quantity = cartItem?.quantity ?? 0;
   const isFavorite = favoriteIds.includes(product.id);
   const isOutOfStock = product.stock === 0;
   const isLowStock = product.stock > 0 && product.stock <= 3;
@@ -82,25 +71,16 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       <h2>{product.name}</h2>
+      <div className="price-row">
+        <p className="price">{formatPrice(product.priceCents)}</p>
+        {isOutOfStock ? (
+          <p className="sold-out">Out of stock</p>
+        ) : (
+          <QuantityControl product={product} quantity={quantity} canRemove />
+        )}
+      </div>
       <p className="description">{product.description}</p>
-      <div className="product-footer">
-        <span className="price">{formatPrice(product.priceCents)}</span>
-        <span className={isLowStock ? "stock low-stock" : "stock"}>
-          {getStockText(product.stock)}
-        </span>
-      </div>
-      <div className="product-actions">
-        <button
-          type="button"
-          className="button button-primary"
-          aria-label={`Add to cart: ${product.name}`}
-          disabled={inCart >= product.stock}
-          onClick={() => addItem(product.id)}
-        >
-          Add to cart
-        </button>
-        {inCart > 0 && <span className="in-cart">In cart: {inCart}</span>}
-      </div>
+      {isLowStock && <p className="low-stock">Only {product.stock} left</p>}
     </li>
   );
 }

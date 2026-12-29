@@ -95,53 +95,56 @@ export function CatalogPage({ placedOrder }: { placedOrder: Order | null }) {
 
   return (
     <>
-      <div className="toolbar" role="search">
-        <div className="search">
-          <SearchIcon />
-          <input
-            ref={searchInputRef}
-            type="search"
-            placeholder="Search"
-            aria-label="Search products"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {search && (
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Clear search"
-              onClick={clearSearch}
-            >
-              <CloseIcon />
-            </button>
-          )}
-        </div>
-        <button
-          type="button"
-          className="button button-secondary"
-          aria-label={`Filter, ${activeFilters} active`}
-          onClick={() => setIsFilterOpen(true)}
-        >
-          <FilterIcon />
-          Filter
-          {activeFilters > 0 && <span className="badge">{activeFilters}</span>}
-        </button>
-      </div>
-
-      <div className="categories" role="group" aria-label="Categories">
-        {CATEGORIES.map(({ value, label, Icon }) => (
+      <div className="catalog-bar">
+        <div className="toolbar" role="search">
+          <div className="search">
+            <SearchIcon />
+            <input
+              ref={searchInputRef}
+              type="search"
+              placeholder="Search"
+              aria-label="Search products"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Clear search"
+                onClick={clearSearch}
+              >
+                <CloseIcon />
+              </button>
+            )}
+          </div>
           <button
-            key={value}
             type="button"
-            className="category"
-            aria-pressed={category === value}
-            onClick={() => setCategory(value)}
+            className="button button-secondary"
+            aria-label={`Filter, ${activeFilters} active`}
+            onClick={() => setIsFilterOpen(true)}
           >
-            <Icon />
-            {label}
+            <FilterIcon />
+            Filter
+            {activeFilters > 0 && (
+              <span className="badge">{activeFilters}</span>
+            )}
           </button>
-        ))}
+        </div>
+        <div className="categories" role="group" aria-label="Categories">
+          {CATEGORIES.map(({ value, label, Icon }) => (
+            <button
+              key={value}
+              type="button"
+              className="category"
+              aria-pressed={category === value}
+              onClick={() => setCategory(value)}
+            >
+              <Icon />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="results-header">

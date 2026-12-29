@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 import { useCart } from "../CartContext";
+import { openDialog } from "../openDialog";
 import type { Order } from "../types";
 import { CartContents } from "./CartContents";
 import { CloseIcon } from "./icons";
@@ -32,14 +33,7 @@ export function CartDrawer({
   const order = items.length === 0 ? placedOrder : null;
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (dialog && !dialog.open) {
-      const page = document.documentElement;
-      const scrollbarWidth = window.innerWidth - page.clientWidth;
-      page.style.setProperty("--scrollbar-width", `${scrollbarWidth}px`);
-      dialog.showModal();
-    }
+    openDialog(dialogRef.current);
   }, []);
 
   function closeOnOutsideClick(event: MouseEvent) {

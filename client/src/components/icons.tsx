@@ -85,6 +85,16 @@ export function HeartIcon() {
   );
 }
 
+export function CartIcon() {
+  return (
+    <Icon>
+      <path d="M2.5 3.5h2.4l2.5 11.3a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L20.8 7H5.7" />
+      <circle cx="9.5" cy="19.8" r="1.2" />
+      <circle cx="17" cy="19.8" r="1.2" />
+    </Icon>
+  );
+}
+
 export function SearchIcon() {
   return (
     <Icon>

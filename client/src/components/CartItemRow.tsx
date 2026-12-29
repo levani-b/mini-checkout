@@ -1,6 +1,7 @@
 import { useCart } from "../CartContext";
 import { formatPrice } from "../formatPrice";
 import type { Product } from "../types";
+import { QuantityControl } from "./QuantityControl";
 
 type CartItemRowProps = {
   product: Product;
@@ -8,7 +9,7 @@ type CartItemRowProps = {
 };
 
 export function CartItemRow({ product, quantity }: CartItemRowProps) {
-  const { removeItem, updateQuantity } = useCart();
+  const { removeItem } = useCart();
 
   return (
     <li className="cart-item">
@@ -26,25 +27,7 @@ export function CartItemRow({ product, quantity }: CartItemRowProps) {
         )}
       </div>
 
-      <div className="quantity">
-        <button
-          type="button"
-          aria-label={`Decrease quantity of ${product.name}`}
-          disabled={quantity <= 1}
-          onClick={() => updateQuantity(product.id, quantity - 1)}
-        >
-          -
-        </button>
-        <span>{quantity}</span>
-        <button
-          type="button"
-          aria-label={`Increase quantity of ${product.name}`}
-          disabled={quantity >= product.stock}
-          onClick={() => updateQuantity(product.id, quantity + 1)}
-        >
-          +
-        </button>
-      </div>
+      <QuantityControl product={product} quantity={quantity} />
 
       <p className="subtotal">{formatPrice(product.priceCents * quantity)}</p>
 

@@ -11,7 +11,7 @@ import {
 import { useCart } from "./CartContext";
 import { CartDrawer } from "./components/CartDrawer";
 import { Footer } from "./components/Footer";
-import { HeartIcon } from "./components/icons";
+import { CartIcon, HeartIcon } from "./components/icons";
 import { Logo } from "./components/Logo";
 import { useFavorites } from "./FavoritesContext";
 import { CartPage } from "./pages/CartPage";
@@ -66,7 +66,9 @@ export function App() {
         <nav className="header-links">
           <Link
             to={showsFavorites ? "/" : "/?favorites=1"}
-            className={showsFavorites ? "favorites-link active" : "favorites-link"}
+            className={
+              showsFavorites ? "header-button active" : "header-button"
+            }
             aria-label={
               showsFavorites
                 ? `Show all products, favorites: ${favoriteIds.length}`
@@ -74,16 +76,20 @@ export function App() {
             }
           >
             <HeartIcon />
-            {favoriteIds.length}
+            {favoriteIds.length > 0 && (
+              <span className="badge">{favoriteIds.length}</span>
+            )}
           </Link>
           <button
             type="button"
-            className="cart-button"
+            className="header-button"
+            aria-label={`Cart, items: ${totalUnits}`}
             aria-haspopup="dialog"
             disabled={isCartPage}
             onClick={openCart}
           >
-            Cart ({totalUnits})
+            <CartIcon />
+            {totalUnits > 0 && <span className="badge">{totalUnits}</span>}
           </button>
         </nav>
       </header>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { NO_FILTERS, type Filters } from "../filterProducts";
+import { openDialog } from "../openDialog";
 import { CloseIcon } from "./icons";
 
 type FilterModalProps = {
@@ -24,7 +25,7 @@ export function FilterModal({ filters, onApply, onClose }: FilterModalProps) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    openDialog(dialogRef.current);
   }, []);
 
   function close() {
