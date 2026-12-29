@@ -23,8 +23,8 @@ You need Node.js 22.22 or newer and PostgreSQL 15 or newer. Tested on Linux with
 1. Clone the repository:
 
    ```bash
-   git clone <repository-url> whiteout
-   cd whiteout
+   git clone https://github.com/levani-b/mini-checkout.git
+   cd mini-checkout
    ```
 
 2. Create the two databases:
@@ -33,6 +33,8 @@ You need Node.js 22.22 or newer and PostgreSQL 15 or newer. Tested on Linux with
    createdb mini_checkout
    createdb mini_checkout_test
    ```
+
+   If PostgreSQL says "role does not exist", create a PostgreSQL user first. On Linux: `sudo -u postgres createuser --createdb --pwprompt $USER`
 
 3. Copy the example settings:
 
@@ -54,7 +56,6 @@ You need Node.js 22.22 or newer and PostgreSQL 15 or newer. Tested on Linux with
    npm run db:reset
    ```
 
-If PostgreSQL says "role does not exist", create a PostgreSQL user first. On Linux: `sudo -u postgres createuser --createdb --pwprompt $USER`
 
 ## Run locally
 
