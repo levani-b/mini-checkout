@@ -165,3 +165,97 @@ describe("GET /api/orders/:id", () => {
     },
   );
 });
+
+describe("PATCH /api/orders/:id/status", () => {
+  async function createOrder() {
+    const response = await request(app)
+      .post("/api/orders")
+      .send({
+        items: [
+          { productId: 1, quantity: 2 },
+          { productId: 2, quantity: 1 },
+        ],
+      });
+    return response.body;
+  }
+
+  function changeStatus(id: number | string, status: string) {
+    return request(app).patch(`/api/orders/${id}/status`).send({ status });
+  }
+
+  it("changes pending to paid without changing the stock", async () => {
+    const order = await createOrder();
+    const response = await changeStatus(order.id, "paid");
+    const saved = await request(app).get(`/api/orders/${order.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ...order, status: "paid" });
+    expect(saved.body).toEqual(response.body);
+    expect(await getStocks()).toEqual([8, 0, 0]);
+  });
+
+  it("changes pending to cancelled and returns the stock", async () => {
+    const order = await createOrder();
+    const response = await changeStatus(order.id, "cancelled");
+    const saved = await request(app).get(`/api/orders/${order.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ...order, status: "cancelled" });
+    expect(saved.body).toEqual(response.body);
+    expect(await getStocks()).toEqual([10, 1, 0]);
+  });
+
+  it("does not cancel a paid order or change its stock", async () => {
+    const order = await createOrder();
+    await changeStatus(order.id, "paid");
+    const response = await changeStatus(order.id, "cancelled");
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ error: "Order is already paid" });
+    expect(await getStocks()).toEqual([8, 0, 0]);
+  });
+
+  it("does not pay a cancelled order", async () => {
+    const order = await createOrder();
+    await changeStatus(order.id, "cancelled");
+    const response = await changeStatus(order.id, "paid");
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({ error: "Order is already cancelled" });
+  });
+
+  it.each(["shipped", "pending"])(
+    "returns 400 when the status is %s",
+    async (status) => {
+      const order = await createOrder();
+      const response = await changeStatus(order.id, status);
+
+      expect(response.status).toBe(400);
+      expect(response.body).toEqual({
+        error: 'status must be "paid" or "cancelled"',
+      });
+    },
+  );
+
+  it("returns 400 when the body is missing", async () => {
+    const order = await createOrder();
+    const response = await request(app).patch(`/api/orders/${order.id}/status`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "Request body must be JSON" });
+  });
+
+  it("returns 400 when the id is wrong", async () => {
+    const response = await changeStatus("abc", "paid");
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "Invalid order id" });
+  });
+
+  it("returns 404 when the order does not exist", async () => {
+    const response = await changeStatus(999, "paid");
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: "Order not found" });
+  });
+});

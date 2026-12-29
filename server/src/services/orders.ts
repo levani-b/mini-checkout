@@ -1,5 +1,10 @@
+import type { Pool, PoolClient } from "pg";
 import { pool, withTransaction } from "../db.js";
-import { NotFoundError, OutOfStockError } from "../errors.js";
+import {
+  InvalidStatusChangeError,
+  NotFoundError,
+  OutOfStockError,
+} from "../errors.js";
 import type { Product } from "./products.js";
 
 export type NewOrderItem = {
@@ -15,30 +20,40 @@ type OrderItem = {
   subtotalCents: number;
 };
 
+export type NewOrderStatus = "paid" | "cancelled";
+
 type OrderRow = {
   id: number;
-  status: "pending" | "paid" | "cancelled";
+  status: "pending" | NewOrderStatus;
   totalCents: number;
   createdAt: Date;
 };
 
 export type Order = OrderRow & { items: OrderItem[] };
 
+async function lockProducts(
+  client: PoolClient,
+  productIds: number[],
+): Promise<Product[]> {
+  // ORDER BY id makes every order lock rows in the same sequence, which avoids deadlocks.
+  const result = await client.query<Product>(
+    `SELECT id, name, description, price_cents AS "priceCents", stock
+     FROM products
+     WHERE id = ANY($1)
+     ORDER BY id
+     FOR UPDATE`,
+    [productIds],
+  );
+
+  return result.rows;
+}
+
 export async function createOrder(newItems: NewOrderItem[]): Promise<Order> {
   return withTransaction(async (client) => {
     const productIds = newItems.map((item) => item.productId);
-
-    // ORDER BY id makes every order lock rows in the same sequence, which avoids deadlocks.
-    const productsResult = await client.query<Product>(
-      `SELECT id, name, description, price_cents AS "priceCents", stock
-       FROM products
-       WHERE id = ANY($1)
-       ORDER BY id
-       FOR UPDATE`,
-      [productIds],
-    );
+    const lockedProducts = await lockProducts(client, productIds);
     const products = new Map(
-      productsResult.rows.map((product) => [product.id, product]),
+      lockedProducts.map((product) => [product.id, product]),
     );
 
     const missingId = productIds.find((id) => !products.has(id));
@@ -90,8 +105,50 @@ export async function createOrder(newItems: NewOrderItem[]): Promise<Order> {
   });
 }
 
-export async function getOrderById(id: number): Promise<Order | undefined> {
-  const orderResult = await pool.query<OrderRow>(
+export async function updateOrderStatus(
+  id: number,
+  newStatus: NewOrderStatus,
+): Promise<Order> {
+  return withTransaction(async (client) => {
+    await client.query("SELECT id FROM orders WHERE id = $1 FOR UPDATE", [id]);
+    const order = await getOrderById(id, client);
+
+    if (!order) {
+      throw new NotFoundError("Order not found");
+    }
+
+    if (order.status !== "pending") {
+      throw new InvalidStatusChangeError(`Order is already ${order.status}`);
+    }
+
+    await client.query("UPDATE orders SET status = $1 WHERE id = $2", [
+      newStatus,
+      id,
+    ]);
+
+    if (newStatus === "cancelled") {
+      await lockProducts(
+        client,
+        order.items.map((item) => item.productId),
+      );
+
+      for (const item of order.items) {
+        await client.query(
+          "UPDATE products SET stock = stock + $1 WHERE id = $2",
+          [item.quantity, item.productId],
+        );
+      }
+    }
+
+    return { ...order, status: newStatus };
+  });
+}
+
+export async function getOrderById(
+  id: number,
+  db: Pool | PoolClient = pool,
+): Promise<Order | undefined> {
+  const orderResult = await db.query<OrderRow>(
     `SELECT id, status, total_cents AS "totalCents", created_at AS "createdAt"
      FROM orders
      WHERE id = $1`,
@@ -103,7 +160,7 @@ export async function getOrderById(id: number): Promise<Order | undefined> {
     return undefined;
   }
 
-  const itemsResult = await pool.query<OrderItem>(
+  const itemsResult = await db.query<OrderItem>(
     `SELECT order_items.product_id AS "productId",
             products.name,
             order_items.quantity,

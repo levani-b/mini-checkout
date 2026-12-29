@@ -16,6 +16,17 @@ function sendOrder(items: { productId: number; quantity: number }[]) {
   return request(app).post("/api/orders").send({ items });
 }
 
+function changeStatus(id: number, status: string) {
+  return request(app).patch(`/api/orders/${id}/status`).send({ status });
+}
+
+async function getStock(productId: number) {
+  const result = await pool.query("SELECT stock FROM products WHERE id = $1", [
+    productId,
+  ]);
+  return result.rows[0].stock;
+}
+
 it("sells the last item only once when 10 orders arrive together", async () => {
   const responses = await Promise.all(
     Array.from({ length: 10 }, () => sendOrder([{ productId: 2, quantity: 1 }])),
@@ -53,4 +64,33 @@ it("completes two orders with the same products in opposite order", async () => 
   );
 
   expect(products.rows).toEqual([{ stock: 8 }, { stock: 8 }]);
+});
+
+it("returns the stock only once when an order is cancelled 5 times together", async () => {
+  const order = await sendOrder([{ productId: 1, quantity: 2 }]);
+  const responses = await Promise.all(
+    Array.from({ length: 5 }, () => changeStatus(order.body.id, "cancelled")),
+  );
+  const statuses = responses.map((response) => response.status);
+
+  expect(statuses.filter((status) => status === 200)).toHaveLength(1);
+  expect(statuses.filter((status) => status === 409)).toHaveLength(4);
+  expect(await getStock(1)).toBe(10);
+});
+
+it("allows only one change when an order is paid and cancelled together", async () => {
+  const order = await sendOrder([{ productId: 1, quantity: 2 }]);
+  const responses = await Promise.all([
+    changeStatus(order.body.id, "paid"),
+    changeStatus(order.body.id, "cancelled"),
+  ]);
+  const statuses = responses.map((response) => response.status);
+
+  expect(statuses.sort()).toEqual([200, 409]);
+
+  const saved = await request(app).get(`/api/orders/${order.body.id}`);
+  const winner = responses.find((response) => response.status === 200);
+
+  expect(saved.body.status).toBe(winner?.body.status);
+  expect(await getStock(1)).toBe(saved.body.status === "paid" ? 8 : 10);
 });

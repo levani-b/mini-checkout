@@ -4,6 +4,8 @@ import {
   createOrder,
   getOrderById,
   type NewOrderItem,
+  type NewOrderStatus,
+  updateOrderStatus,
 } from "../services/orders.js";
 import { MAX_POSTGRES_INTEGER, parseId } from "./products.js";
 
@@ -46,6 +48,18 @@ function parseOrderItems(body: { items?: unknown } | undefined): NewOrderItem[] 
   return items;
 }
 
+function parseNewStatus(body: { status?: unknown } | undefined): NewOrderStatus {
+  if (!body) {
+    throw new BadRequestError("Request body must be JSON");
+  }
+
+  if (body.status !== "paid" && body.status !== "cancelled") {
+    throw new BadRequestError('status must be "paid" or "cancelled"');
+  }
+
+  return body.status;
+}
+
 ordersRouter.post("/", async (req, res) => {
   const items = parseOrderItems(req.body);
   const order = await createOrder(items);
@@ -60,5 +74,12 @@ ordersRouter.get("/:id", async (req, res) => {
     throw new NotFoundError("Order not found");
   }
 
+  res.json(order);
+});
+
+ordersRouter.patch("/:id/status", async (req, res) => {
+  const id = parseId(req.params.id, "order");
+  const status = parseNewStatus(req.body);
+  const order = await updateOrderStatus(id, status);
   res.json(order);
 });

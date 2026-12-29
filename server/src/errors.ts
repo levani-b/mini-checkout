@@ -24,3 +24,9 @@ export class OutOfStockError extends HttpError {
     super(409, message);
   }
 }
+
+export class InvalidStatusChangeError extends HttpError {
+  constructor(message: string) {
+    super(409, message);
+  }
+}
