@@ -12,7 +12,7 @@ export function CartItemRow({ product, quantity }: CartItemRowProps) {
 
   return (
     <li className="cart-item">
-      <div className="cart-item-info">
+      <div className="item-info">
         <h2>{product.name}</h2>
         <p className="unit-price">{formatPrice(product.priceCents)} each</p>
         {quantity > product.stock && (

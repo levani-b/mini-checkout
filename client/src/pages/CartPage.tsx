@@ -1,20 +1,45 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { getProducts } from "../api";
+import { startTransition, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { createOrder, getProducts } from "../api";
 import { useCart } from "../CartContext";
 import { CartItemRow } from "../components/CartItemRow";
 import { formatPrice } from "../formatPrice";
 import type { Product } from "../types";
 
 export function CartPage() {
-  const { items, removeItem } = useCart();
+  const { items, removeItem, clearCart } = useCart();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState("");
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const navigate = useNavigate();
+
+  async function loadProducts() {
+    try {
+      setProducts(await getProducts());
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  }
+
+  async function placeOrder() {
+    setIsPlacingOrder(true);
+    setError("");
+
+    try {
+      const order = await createOrder(items);
+      startTransition(() => {
+        clearCart();
+        navigate(`/orders/${order.id}`);
+      });
+    } catch (error) {
+      await loadProducts();
+      setError((error as Error).message);
+      setIsPlacingOrder(false);
+    }
+  }
 
   useEffect(() => {
-    getProducts()
-      .then(setProducts)
-      .catch((error: Error) => setError(error.message));
+    loadProducts();
   }, []);
 
   useEffect(() => {
@@ -38,7 +63,7 @@ export function CartPage() {
     );
   }
 
-  if (error) {
+  if (!products && error) {
     return (
       <p className="message" role="alert">
         {error}
@@ -60,17 +85,36 @@ export function CartPage() {
     0,
   );
 
+  const hasStockProblem = rows.some(
+    ({ product, quantity }) => quantity > product.stock,
+  );
+
   return (
     <>
       <h1>Your cart</h1>
-      <ul className="cart-items">
+      <ul className="item-list">
         {rows.map(({ product, quantity }) => (
           <CartItemRow key={product.id} product={product} quantity={quantity} />
         ))}
       </ul>
-      <p className="cart-total">
+      <p className="total">
         Total <strong>{formatPrice(totalCents)}</strong>
       </p>
+      <div className="actions">
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={isPlacingOrder || hasStockProblem}
+          onClick={placeOrder}
+        >
+          Place order
+        </button>
+      </div>
     </>
   );
 }

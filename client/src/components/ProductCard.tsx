@@ -34,7 +34,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="product-actions">
         <button
           type="button"
-          className="add-button"
+          className="button"
           aria-label={`Add to cart: ${product.name}`}
           disabled={inCart >= product.stock}
           onClick={() => addItem(product.id)}

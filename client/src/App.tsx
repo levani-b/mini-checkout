@@ -2,6 +2,7 @@ import { Link, Route, Routes } from "react-router";
 import { useCart } from "./CartContext";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
+import { OrderPage } from "./pages/OrderPage";
 
 export function App() {
   const { totalUnits } = useCart();
@@ -21,6 +22,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/orders/:id" element={<OrderPage />} />
           <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
       </main>
