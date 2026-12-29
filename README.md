@@ -40,7 +40,7 @@ You need Node.js 22.22 or newer and PostgreSQL 15 or newer. Tested on Linux with
    cp server/.env.example server/.env
    ```
 
-   Open `server/.env` and replace `postgres:postgres` in both URLs with your PostgreSQL username and password.
+   Open `server/.env` and replace `postgres:postgres` in both URLs with your PostgreSQL username and password. If the password contains `#`, `/`, `?` or `%`, write `%23`, `%2F`, `%3F` or `%25` instead.
 
 4. Install the packages:
 
@@ -121,4 +121,6 @@ Every order is created in one database transaction, so it is saved completely or
 - The cart is saved in the browser.
 - Payment is simulated. No real money is charged.
 - There is no login.
+- Unpaid orders keep their stock until they are cancelled. A next step would be to cancel them automatically after some time.
+- If the connection drops while ordering, a retry can create a second order. A next step would be a unique key for each checkout.
 - The product pictures are AI-generated.

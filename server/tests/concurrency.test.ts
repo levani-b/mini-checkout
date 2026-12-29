@@ -43,6 +43,13 @@ it("sells the last item only once when 10 orders arrive together", async () => {
   expect(orders.rows).toHaveLength(1);
 });
 
+it("does not let the database save a negative stock", async () => {
+  await expect(
+    pool.query("UPDATE products SET stock = -1 WHERE id = 2"),
+  ).rejects.toThrow("products_stock_check");
+  expect(await getStock(2)).toBe(1);
+});
+
 it("completes two orders with the same products in opposite order", async () => {
   await pool.query("UPDATE products SET stock = 10 WHERE id = 2");
 
